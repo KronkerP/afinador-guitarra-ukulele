@@ -170,20 +170,37 @@
     });
   }
 
+  // Salida con ganancia + limitador: más volumen sin distorsión
+  function outNode() {
+    if (!st.out) {
+      var comp = st.ctx.createDynamicsCompressor();
+      comp.threshold.value = -8; comp.knee.value = 6; comp.ratio.value = 12; comp.attack.value = 0.003; comp.release.value = 0.25;
+      var master = st.ctx.createGain(); master.gain.value = 2.4;
+      master.connect(comp); comp.connect(st.ctx.destination);
+      st.master = master; st.out = comp;
+    }
+    return st.master;
+  }
+
   // Tono de referencia: suena como una cuerda pulsada (fundamental + armónicos que decaen)
   function playNote(freq, delay) {
     var AC = window.AudioContext || window.webkitAudioContext;
     st.ctx = st.ctx || new AC();
     if (st.ctx.resume) st.ctx.resume();
-    var t0 = st.ctx.currentTime + (delay || 0), dur = 1.8;
-    var amps = [1, 0.55, 0.35, 0.18]; // armónicos: los celulares casi no reproducen graves
+    var dst = outNode();
+    var t0 = st.ctx.currentTime + (delay || 0), dur = 2.4;
+    // Los altavoces de celular casi no reproducen graves: en notas bajas se refuerzan los armónicos
+    var low = freq < 200 ? 1 : 0;
+    var amps = low ? [0.55, 0.9, 0.75, 0.45, 0.25] : [0.85, 0.7, 0.5, 0.3, 0.15];
+    var peak = 0.42;
     amps.forEach(function (a, i) {
       var o = st.ctx.createOscillator(), g = st.ctx.createGain();
       o.type = 'sine'; o.frequency.value = freq * (i + 1);
       g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(0.32 * a, t0 + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur / (1 + i * 0.6));
-      o.connect(g); g.connect(st.ctx.destination); o.start(t0); o.stop(t0 + dur + 0.05);
+      g.gain.exponentialRampToValueAtTime(peak * a, t0 + 0.008);
+      g.gain.exponentialRampToValueAtTime(peak * a * 0.5, t0 + 0.45 / (1 + i * 0.5));
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur / (1 + i * 0.4));
+      o.connect(g); g.connect(dst); o.start(t0); o.stop(t0 + dur + 0.05);
     });
     st.muteUntil = performance.now() + ((delay || 0) + dur) * 1000 + 350;
     st.hist = []; st.inTuneSince = 0; st.lastSignal = 0;
