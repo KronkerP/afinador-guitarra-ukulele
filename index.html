@@ -3,74 +3,135 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#14161c">
+<meta name="theme-color" content="#080D15">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PraktaTuner">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Afinador · Guitarra y Ukulele</title>
+<title>PraktaTuner · Afinador de guitarra y ukulele</title>
+<meta name="description" content="PraktaTuner: afinador gratuito para guitarra acústica y ukulele que usa el micrófono de tu dispositivo. Un producto de Prakta Lab.">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#14161c;--card:#1e2129;--card2:#272b35;--text:#f2f4f8;--muted:#9aa3b2;--red:#ff5a5f;--orange:#ffb020;--green:#2ee59d;--accent:#7aa2ff;--c:var(--muted)}
+:root{
+  --bg:#080D15; --card:#0F1724; --card2:#1A2637; --ink:#16202E;
+  --text:#F1F5F9; --muted:#94A3B8; --dim:#64748B;
+  --line:rgba(255,255,255,.09); --line-hi:rgba(255,255,255,.2);
+  --orange:#E8590C; --orange-soft:rgba(232,89,12,.13); --orange-glow:rgba(232,89,12,.3);
+  --red:#ef4444; --near:#fdba74; --green:#34d399;
+  --f-body:'Instrument Sans',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --f-display:'Space Grotesk',system-ui,sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  --c:var(--dim);
+}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--f-body)}
 body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow-x:hidden}
 .app{max-width:560px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:16px}
 .screen{display:none;flex:1;flex-direction:column}
 .screen.active{display:flex}
-header{display:flex;align-items:center;gap:10px;margin-bottom:16px;min-height:44px}
-header h1{font-size:1.15rem;margin:0;font-weight:650;flex:1}
-.back{background:var(--card);color:var(--text);border:0;border-radius:12px;width:44px;height:44px;font-size:1.3rem;cursor:pointer}
-.sub{color:var(--muted);font-size:.9rem}
+.mono{font-family:var(--f-mono);text-transform:uppercase;letter-spacing:.08em}
+
+/* marca */
+.brand{display:flex;align-items:center;gap:12px;padding:6px 2px 18px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.brand svg.mark{width:46px;height:46px;flex:none}
+.brand-name{font-family:var(--f-display);font-weight:700;font-size:1.45rem;letter-spacing:-.03em;line-height:1.05}
+.brand-name b{color:var(--orange);font-weight:700}
+.brand-sub{font-family:var(--f-mono);font-size:.62rem;letter-spacing:.14em;color:var(--dim);text-transform:uppercase;margin-top:4px}
+.lead{font-family:var(--f-display);font-weight:700;font-size:2rem;letter-spacing:-.045em;line-height:1.05;margin:4px 2px 8px}
+.lead em{font-style:normal;color:var(--orange)}
+.sub{color:var(--muted);font-size:.95rem;margin:0 2px 20px;line-height:1.45}
+.tag{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line-hi);border-radius:6px;padding:6px 10px;font-family:var(--f-mono);font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 2px 16px}
+.tag i{width:6px;height:6px;border-radius:50%;background:var(--orange);box-shadow:0 0 8px var(--orange-glow)}
+footer.by{margin-top:auto;padding:22px 2px 6px;font-family:var(--f-mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+footer.by a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line-hi)}
+
+header{display:flex;align-items:center;gap:12px;margin-bottom:16px;min-height:44px}
+header h1{font-family:var(--f-display);font-size:1.15rem;letter-spacing:-.02em;margin:0;font-weight:700;flex:1}
+.back{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:6px;width:44px;height:44px;font-size:1.3rem;cursor:pointer}
+
 /* pantalla 1 */
-.inst{display:flex;align-items:center;gap:16px;width:100%;background:var(--card);border:0;border-radius:20px;padding:22px;margin-bottom:14px;color:var(--text);text-align:left;cursor:pointer;font:inherit}
+.inst{display:flex;align-items:center;gap:16px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:12px;color:var(--text);text-align:left;cursor:pointer;font:inherit;transition:border-color .15s,background .15s}
+.inst:hover,.inst:focus-visible{border-color:var(--orange);outline:none}
 .inst:active,.tun:active{background:var(--card2)}
-.inst .ic{font-size:2.8rem}
-.inst b{display:block;font-size:1.25rem}
+.inst .ico{width:62px;height:62px;flex:none;background:var(--ink);border:1px solid var(--line-hi);border-radius:9px;color:#fff}
+.inst b{display:block;font-family:var(--f-display);font-size:1.25rem;letter-spacing:-.02em;margin-bottom:3px}
+.inst .sub{margin:0;font-size:.85rem}
+
 /* pantalla 2 */
-.group h2{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 4px 8px}
-.tun{display:flex;justify-content:space-between;align-items:center;width:100%;background:var(--card);border:2px solid transparent;border-radius:14px;padding:14px 16px;margin-bottom:8px;color:var(--text);cursor:pointer;font:inherit;text-align:left}
-.tun.std{border-color:var(--accent)}
-.tun b{font-size:1.05rem}.tun span{color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:.04em}
-.tun b .badge{color:#0b1020;letter-spacing:0}
-.badge{background:var(--accent);color:#0b1020;border-radius:8px;font-size:.7rem;font-weight:700;padding:2px 7px;margin-left:8px;vertical-align:middle}
+.group h2{font-family:var(--f-mono);font-size:.68rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:20px 2px 8px}
+.tun{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:8px;color:var(--text);cursor:pointer;font:inherit;text-align:left;transition:border-color .15s}
+.tun:hover,.tun:focus-visible{border-color:var(--orange);outline:none}
+.tun.std{border-color:var(--orange);background:linear-gradient(0deg,var(--orange-soft),var(--orange-soft)),var(--card)}
+.tun b{font-weight:600;font-size:1.02rem}
+.tun .n{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);letter-spacing:.06em;white-space:nowrap}
+.badge{display:inline-block;background:var(--orange);color:#fff;border-radius:4px;font-family:var(--f-mono);font-size:.56rem;font-weight:600;letter-spacing:.1em;padding:3px 6px;margin-left:8px;vertical-align:middle}
+
 /* pantalla 3 */
-#tuner{--c:var(--muted);transition:background .25s}
-#tuner.ok{background:radial-gradient(circle at 50% 35%,rgba(46,229,157,.22),transparent 70%)}
-.noteBox{text-align:center;margin-top:4px}
-.note{font-size:7.5rem;line-height:1;font-weight:700;color:var(--c);transition:color .2s;font-variant-numeric:tabular-nums}
-.note small{font-size:2.2rem;vertical-align:top}
-.target{color:var(--muted);height:1.4em}
+#tuner{--c:var(--dim);transition:background .25s}
+#tuner.ok{background:radial-gradient(circle at 50% 30%,rgba(52,211,153,.18),transparent 70%)}
+.noteBox{text-align:center;margin-top:2px}
+.note{font-family:var(--f-display);font-size:7.5rem;line-height:1;font-weight:700;letter-spacing:-.05em;color:var(--c);transition:color .2s}
+.target{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.04em;color:var(--muted);min-height:1.5em;margin-top:2px}
 .gauge{width:100%;max-width:420px;margin:6px auto 0;display:block}
 .needle{transform-origin:200px 190px;transition:transform .12s linear}
-.advice{text-align:center;font-size:1.7rem;font-weight:700;color:var(--c);min-height:2.3em;margin-top:2px;transition:color .2s}
-.advice small{display:block;font-size:.95rem;font-weight:500;color:var(--muted);margin-top:2px}
-.strings{display:flex;justify-content:center;gap:6px;margin:14px 0;flex-wrap:wrap}
-.str{flex:1;max-width:56px;min-width:0;height:64px;border-radius:14px;background:var(--card);border:2px solid transparent;color:var(--text);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.str i{font-style:normal;font-size:.68rem;color:var(--muted)}
-.str b{font-size:1.1rem}
-.str.sel{border-color:var(--accent)}
-.str.done{background:rgba(46,229,157,.18);border-color:var(--green)}
+.advice{text-align:center;font-family:var(--f-display);font-size:1.7rem;font-weight:700;letter-spacing:-.03em;color:var(--c);min-height:2.4em;margin-top:2px;transition:color .2s}
+.advice small{display:block;font-family:var(--f-body);font-size:.92rem;font-weight:500;letter-spacing:0;color:var(--muted);margin-top:2px}
+.strings{display:flex;justify-content:center;gap:6px;margin:14px 0 12px;flex-wrap:wrap}
+.str{flex:1;max-width:56px;min-width:0;height:64px;border-radius:8px;background:var(--card);border:1px solid var(--line);color:var(--text);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.str i{font-style:normal;font-family:var(--f-mono);font-size:.64rem;color:var(--dim)}
+.str b{font-family:var(--f-display);font-size:1.15rem}
+.str.sel{border-color:var(--orange);background:linear-gradient(0deg,var(--orange-soft),var(--orange-soft)),var(--card)}
+.str.done{background:rgba(52,211,153,.14);border-color:var(--green)}
 .str.done i{color:var(--green)}
-.hear{display:block;margin:0 auto 14px;background:var(--card);color:var(--text);border:0;border-radius:14px;padding:12px 20px;font:inherit;font-weight:600;cursor:pointer}
-.hear:active{background:var(--card2)}
-.modes{display:flex;background:var(--card);border-radius:14px;padding:4px;margin:0 auto;width:min(100%,320px)}
-.modes button{flex:1;border:0;background:none;color:var(--muted);padding:11px;border-radius:11px;font:inherit;font-weight:600;cursor:pointer}
+.hear{display:block;margin:0 auto 14px;background:var(--orange);color:#fff;border:0;border-radius:6px;padding:13px 22px;font:inherit;font-weight:600;cursor:pointer;box-shadow:0 6px 24px var(--orange-glow)}
+.hear:active{filter:brightness(.92)}
+.modes{display:flex;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px;margin:0 auto;width:min(100%,320px)}
+.modes button{flex:1;border:0;background:none;color:var(--muted);padding:11px;border-radius:5px;font:inherit;font-weight:600;cursor:pointer}
 .modes button.on{background:var(--card2);color:var(--text)}
-.status{text-align:center;color:var(--muted);font-size:.85rem;margin-top:12px;min-height:1.3em}
-.row{display:flex;gap:10px;justify-content:center;margin-top:10px}
-.link{background:none;border:0;color:var(--accent);font:inherit;cursor:pointer;padding:8px}
-.start{background:var(--accent);color:#0b1020;border:0;border-radius:14px;padding:16px 22px;font:inherit;font-weight:700;font-size:1.05rem;cursor:pointer;margin:8px auto;display:block}
+.status{text-align:center;color:var(--muted);font-family:var(--f-mono);font-size:.68rem;letter-spacing:.06em;margin-top:12px;min-height:1.4em}
+.row{display:flex;gap:10px;justify-content:center;margin-top:8px}
+.link{background:none;border:0;color:var(--muted);font:inherit;cursor:pointer;padding:8px;text-decoration:underline;text-underline-offset:3px}
+.start{background:var(--orange);color:#fff;border:0;border-radius:6px;padding:15px 22px;font:inherit;font-weight:600;font-size:1.02rem;cursor:pointer;margin:8px auto;display:block}
 .err{color:var(--red)}
 </style>
 </head>
 <body>
+<!-- Íconos (sprite) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-guitar" viewBox="0 0 48 48">
+    <rect x="21" y="3.5" width="6" height="6.5" rx="1.4" fill="currentColor"/>
+    <rect x="22.6" y="9" width="2.8" height="17" rx="1" fill="currentColor"/>
+    <circle cx="24" cy="28" r="5.6" fill="currentColor"/>
+    <circle cx="24" cy="35" r="7.6" fill="currentColor"/>
+    <circle cx="24" cy="31.2" r="2.3" fill="#16202E"/>
+    <rect x="21.6" y="38" width="4.8" height="2.4" rx=".6" fill="#E8590C"/>
+  </symbol>
+  <symbol id="i-ukulele" viewBox="0 0 48 48">
+    <rect x="21.4" y="6" width="5.2" height="5.4" rx="1.3" fill="currentColor"/>
+    <rect x="22.8" y="10.5" width="2.4" height="13" rx="1" fill="currentColor"/>
+    <circle cx="24" cy="28" r="5" fill="currentColor"/>
+    <circle cx="24" cy="34" r="6.8" fill="currentColor"/>
+    <circle cx="24" cy="31" r="2" fill="#16202E"/>
+    <rect x="21.8" y="36.9" width="4.4" height="2.2" rx=".6" fill="#E8590C"/>
+  </symbol>
+</svg>
 <div class="app">
   <!-- 1. instrumento -->
   <section class="screen active" id="s-inst">
-    <header><h1>🎵 Afinador</h1></header>
-    <p class="sub" style="margin:0 4px 16px">¿Qué instrumento vas a afinar?</p>
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="9" fill="#16202E" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/><use href="#i-guitar" x="0" y="0" width="48" height="48" style="color:#fff"/></svg>
+      <div><div class="brand-name">Prakta<b>Tuner</b></div><div class="brand-sub">Afinador · by Prakta Lab</div></div>
+    </div>
+    <div class="tag"><i></i>Guitarra · Ukulele · Micrófono</div>
+    <h2 class="lead">Afina rápido,<br><em>suena mejor.</em></h2>
+    <p class="sub">Elige tu instrumento y toca una cuerda. Te decimos si hay que tensar o destensar.</p>
     <div id="instList"></div>
+    <footer class="by"><span>Hecho por <a href="https://praktalab.com/" target="_blank" rel="noopener">Prakta Lab</a></span><span>El audio no sale de tu dispositivo</span></footer>
   </section>
   <!-- 2. afinaciones -->
   <section class="screen" id="s-tun">
@@ -82,11 +143,11 @@ header h1{font-size:1.15rem;margin:0;font-weight:650;flex:1}
     <header><button class="back" id="back2" aria-label="Atrás">‹</button><h1 id="tunerTitle"></h1></header>
     <div class="noteBox"><div class="note" id="note">–</div><div class="target" id="target"></div></div>
     <svg class="gauge" viewBox="0 0 400 215" aria-hidden="true">
-      <g id="ticks" stroke="#3a3f4c" stroke-width="3"></g>
-      <path d="M 60 190 A 140 140 0 0 1 340 190" fill="none" stroke="#2a2e38" stroke-width="14" stroke-linecap="round"/>
-      <path id="zone" d="" fill="none" stroke="rgba(46,229,157,.55)" stroke-width="14" stroke-linecap="butt"/>
-      <text x="40" y="214" fill="#9aa3b2" font-size="22" text-anchor="middle">♭</text>
-      <text x="360" y="214" fill="#9aa3b2" font-size="22" text-anchor="middle">♯</text>
+      <g id="ticks" stroke="#2c3a4f" stroke-width="3"></g>
+      <path d="M 60 190 A 140 140 0 0 1 340 190" fill="none" stroke="#1A2637" stroke-width="14" stroke-linecap="round"/>
+      <path id="zone" d="" fill="none" stroke="rgba(52,211,153,.6)" stroke-width="14" stroke-linecap="butt"/>
+      <text x="40" y="214" fill="#64748B" font-size="22" text-anchor="middle">♭</text>
+      <text x="360" y="214" fill="#64748B" font-size="22" text-anchor="middle">♯</text>
       <g class="needle" id="needle"><line x1="200" y1="190" x2="200" y2="62" stroke="var(--c)" stroke-width="6" stroke-linecap="round"/><circle cx="200" cy="190" r="10" fill="var(--c)"/></g>
     </svg>
     <div class="advice" id="advice">Toca una cuerda</div>

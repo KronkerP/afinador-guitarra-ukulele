@@ -13,7 +13,7 @@
 
   var INSTRUMENTS = [
     {
-      id: 'guitar', name: 'Guitarra acústica', icon: '🎸', desc: '6 cuerdas',
+      id: 'guitar', name: 'Guitarra acústica', icon: 'guitar', desc: '6 cuerdas',
       groups: [
         { name: 'Estándar', tunings: [
           { id: 'std', name: 'Estándar', sub: 'E A D G B E', notes: ['E2','A2','D3','G3','B3','E4'] } ] },
@@ -33,7 +33,7 @@
       ]
     },
     {
-      id: 'ukulele', name: 'Ukulele', icon: '🪕', desc: 'Soprano, concierto y tenor · 4 cuerdas',
+      id: 'ukulele', name: 'Ukulele', icon: 'ukulele', desc: 'Soprano, concierto y tenor · 4 cuerdas',
       groups: [
         { name: 'Estándar', tunings: [
           { id: 'std', name: 'Estándar (reentrante)', sub: 'G C E A', notes: ['G4','C4','E4','A4'] } ] },

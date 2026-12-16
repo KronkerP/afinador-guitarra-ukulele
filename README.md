@@ -1,6 +1,6 @@
-# Afinador · Guitarra acústica y Ukulele
+# PraktaTuner · Afinador de guitarra acústica y ukulele
 
-App web instalable (PWA) para afinar con el micrófono del dispositivo. Funciona en computadora, iPhone y Android.
+Un producto de [Prakta Lab](https://praktalab.com/). App web instalable (PWA) para afinar con el micrófono del dispositivo. Funciona en computadora, iPhone y Android.
 
 - Instrumentos: guitarra acústica y ukulele, con las afinaciones más populares agrupadas por estilo (la estándar primero).
 - Indica si hay que **tensar** o **destensar**, con aguja, nota y frecuencia; se pone verde y suena un aviso al afinar.

@@ -15,7 +15,7 @@
   function renderInstruments() {
     var h = '';
     T.INSTRUMENTS.forEach(function (i) {
-      h += '<button class="inst" data-id="' + i.id + '"><span class="ic">' + i.icon + '</span><span><b>' + i.name + '</b><span class="sub">' + i.desc + '</span></span></button>';
+      h += '<button class="inst" data-id="' + i.id + '"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-' + i.icon + '"/></svg><span><b>' + i.name + '</b><span class="sub">' + i.desc + '</span></span></button>';
     });
     $('instList').innerHTML = h;
     Array.prototype.forEach.call($('instList').children, function (b) {
@@ -30,7 +30,7 @@
       h += '<div class="group"><h2>' + g.name + '</h2>';
       g.tunings.forEach(function (t, ti) {
         var std = gi === 0 && ti === 0;
-        h += '<button class="tun' + (std ? ' std' : '') + '" data-g="' + gi + '" data-t="' + ti + '"><b>' + t.name + (std ? '<span class="badge">PREDETERMINADA</span>' : '') + '</b><span>' + t.sub + '</span></button>';
+        h += '<button class="tun' + (std ? ' std' : '') + '" data-g="' + gi + '" data-t="' + ti + '"><b>' + t.name + (std ? '<span class="badge">PRINCIPAL</span>' : '') + '</b><span class="n">' + t.sub + '</span></button>';
       });
       h += '</div>';
     });
