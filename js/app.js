@@ -4,7 +4,7 @@
   var IN_TUNE = 5, NEAR = 25, HOLD_MS = 500, SILENCE_MS = 700;
 
   var st = { inst: null, tuning: null, mode: 'auto', sel: 0, done: {}, ctx: null, stream: null,
-    analyser: null, buf: null, raf: 0, last: 0, hist: [], lastTarget: -1, lastSignal: 0, inTuneSince: 0, wake: null };
+    analyser: null, buf: null, raf: 0, last: 0, hist: [], lastTarget: -1, lastSignal: 0, inTuneSince: 0, wake: null, muteUntil: 0, shown: -1 };
 
   // ---------- navegación ----------
   function show(id) {
@@ -60,7 +60,7 @@
     });
     $('strings').innerHTML = h;
     Array.prototype.forEach.call($('strings').children, function (b) {
-      b.onclick = function () { setMode('man'); st.sel = +b.dataset.i; st.hist = []; renderStrings(); setIdle(); };
+      b.onclick = function () { setMode('man'); st.sel = +b.dataset.i; st.hist = []; renderStrings(); setIdle(); playNote(S[st.sel].freq, 0); };
     });
   }
 
@@ -105,7 +105,7 @@
   function allDone() { return S.every(function (_, i) { return st.done[i]; }); }
 
   function render(target, freq, cents, now) {
-    var s = S[target], abs = Math.abs(cents), ok = abs <= IN_TUNE;
+    var s = S[target], abs = Math.abs(cents), ok = abs <= IN_TUNE; st.shown = target;
     $('note').innerHTML = s.name;
     $('target').textContent = 'Objetivo ' + s.freq.toFixed(1) + ' Hz  ·  Detectado ' + freq.toFixed(1) + ' Hz (' + (cents > 0 ? '+' : '') + Math.round(cents) + '¢)';
     setNeedle(cents);
@@ -116,7 +116,7 @@
       if (!st.inTuneSince) st.inTuneSince = now;
       if (now - st.inTuneSince >= HOLD_MS && !st.done[target]) {
         st.done[target] = true; chime(allDone()); if (navigator.vibrate) navigator.vibrate(allDone() ? [60, 60, 120] : 80);
-        if (st.mode === 'man') { for (var k = 1; k <= S.length; k++) { var nx = (target + k) % S.length; if (!st.done[nx]) { st.sel = nx; break; } } }
+        if (st.mode === 'man') { for (var k = 1; k <= S.length; k++) { var nx = (target + k) % S.length; if (!st.done[nx]) { st.sel = nx; if (!allDone()) playNote(S[nx].freq, 0.85); break; } } }
         renderStrings();
         $('status').textContent = allDone() ? '🎉 ¡Todas las cuerdas afinadas!' : '';
       }
@@ -134,6 +134,7 @@
   function loop(now) {
     st.raf = requestAnimationFrame(loop);
     if (now - st.last < 40) return; st.last = now;
+    if (performance.now() < st.muteUntil) return;
     st.analyser.getFloatTimeDomainData(st.buf);
     var r = P.detectPitch(st.buf, st.ctx.sampleRate, { minHz: 55, maxHz: 700 });
     if (r.freq > 0) {
@@ -168,6 +169,29 @@
       o.connect(g); g.connect(st.ctx.destination); o.start(s); o.stop(s + 0.55);
     });
   }
+
+  // Tono de referencia: suena como una cuerda pulsada (fundamental + armónicos que decaen)
+  function playNote(freq, delay) {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    st.ctx = st.ctx || new AC();
+    if (st.ctx.resume) st.ctx.resume();
+    var t0 = st.ctx.currentTime + (delay || 0), dur = 1.8;
+    var amps = [1, 0.55, 0.35, 0.18]; // armónicos: los celulares casi no reproducen graves
+    amps.forEach(function (a, i) {
+      var o = st.ctx.createOscillator(), g = st.ctx.createGain();
+      o.type = 'sine'; o.frequency.value = freq * (i + 1);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.32 * a, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur / (1 + i * 0.6));
+      o.connect(g); g.connect(st.ctx.destination); o.start(t0); o.stop(t0 + dur + 0.05);
+    });
+    st.muteUntil = performance.now() + ((delay || 0) + dur) * 1000 + 350;
+    st.hist = []; st.inTuneSince = 0; st.lastSignal = 0;
+  }
+  $('hear').onclick = function () {
+    var i = st.mode === 'man' ? st.sel : (st.shown >= 0 ? st.shown : 0);
+    playNote(S[i].freq, 0);
+  };
 
   function startAudio() {
     $('startBtn').style.display = 'none'; $('status').className = 'status'; $('status').textContent = 'Activando micrófono…';
