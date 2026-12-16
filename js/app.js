@@ -170,36 +170,47 @@
     });
   }
 
-  // Salida con ganancia + limitador: más volumen sin distorsión
+  // Salida fuerte: ganancia alta + compresor + saturación suave (más energía sostenida, sin cortes duros)
+  function softClipCurve(k) {
+    var n = 2048, c = new Float32Array(n), norm = Math.tanh(k);
+    for (var i = 0; i < n; i++) { var x = (i * 2) / (n - 1) - 1; c[i] = Math.tanh(k * x) / norm; }
+    return c;
+  }
   function outNode() {
     if (!st.out) {
+      var master = st.ctx.createGain(); master.gain.value = 3.2;
       var comp = st.ctx.createDynamicsCompressor();
-      comp.threshold.value = -8; comp.knee.value = 6; comp.ratio.value = 12; comp.attack.value = 0.003; comp.release.value = 0.25;
-      var master = st.ctx.createGain(); master.gain.value = 2.4;
-      master.connect(comp); comp.connect(st.ctx.destination);
-      st.master = master; st.out = comp;
+      comp.threshold.value = -26; comp.knee.value = 4; comp.ratio.value = 20; comp.attack.value = 0.002; comp.release.value = 0.12;
+      var makeup = st.ctx.createGain(); makeup.gain.value = 2.2;
+      var shaper = st.ctx.createWaveShaper(); shaper.curve = softClipCurve(2.2); shaper.oversample = '2x';
+      var fin = st.ctx.createGain(); fin.gain.value = 0.98;
+      master.connect(comp); comp.connect(makeup); makeup.connect(shaper); shaper.connect(fin); fin.connect(st.ctx.destination);
+      st.master = master; st.out = fin;
     }
     return st.master;
   }
 
-  // Tono de referencia: suena como una cuerda pulsada (fundamental + armónicos que decaen)
+  // Tono de referencia: cuerda pulsada (fundamental + armónicos). Con muchos armónicos medios (800–3000 Hz)
+  // el altavoz del celular lo reproduce mucho más fuerte que un tono grave puro.
   function playNote(freq, delay) {
     var AC = window.AudioContext || window.webkitAudioContext;
     st.ctx = st.ctx || new AC();
     if (st.ctx.resume) st.ctx.resume();
     var dst = outNode();
-    var t0 = st.ctx.currentTime + (delay || 0), dur = 2.4;
-    // Los altavoces de celular casi no reproducen graves: en notas bajas se refuerzan los armónicos
-    var low = freq < 200 ? 1 : 0;
-    var amps = low ? [0.55, 0.9, 0.75, 0.45, 0.25] : [0.85, 0.7, 0.5, 0.3, 0.15];
-    var peak = 0.42;
+    var t0 = st.ctx.currentTime + (delay || 0), dur = 2.6;
+    var amps = freq < 200 ? [0.3, 0.8, 0.9, 0.8, 0.65, 0.5, 0.4, 0.3]
+             : freq < 400 ? [0.7, 0.75, 0.6, 0.5, 0.35, 0.25]
+             : [0.85, 0.6, 0.4, 0.25];
+    var peak = 0.3;
     amps.forEach(function (a, i) {
+      var f = freq * (i + 1);
+      if (f > 6000) return;
       var o = st.ctx.createOscillator(), g = st.ctx.createGain();
-      o.type = 'sine'; o.frequency.value = freq * (i + 1);
+      o.type = 'sine'; o.frequency.value = f;
       g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(peak * a, t0 + 0.008);
-      g.gain.exponentialRampToValueAtTime(peak * a * 0.5, t0 + 0.45 / (1 + i * 0.5));
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur / (1 + i * 0.4));
+      g.gain.exponentialRampToValueAtTime(peak * a, t0 + 0.006);
+      g.gain.exponentialRampToValueAtTime(peak * a * 0.7, t0 + 0.5);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur / (1 + i * 0.25));
       o.connect(g); g.connect(dst); o.start(t0); o.stop(t0 + dur + 0.05);
     });
     st.muteUntil = performance.now() + ((delay || 0) + dur) * 1000 + 350;
