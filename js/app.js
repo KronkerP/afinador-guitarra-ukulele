@@ -237,6 +237,9 @@
   $('back2').onclick = function () { stopAudio(); show('s-tun'); };
 
   renderInstruments();
-  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) navigator.serviceWorker.register('sw.js').catch(function () {});
+  var hadController = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
+  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) navigator.serviceWorker.register('sw.js').then(function (r) { r.update(); }).catch(function () {});
+    var reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () { if (reloaded || !hadController) return; reloaded = true; if (!$('tuner').classList.contains('active')) location.reload(); });
   window.__tuner = st;
 })();
